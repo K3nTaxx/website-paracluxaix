@@ -1,0 +1,12 @@
+# Réglages locaux de l'éditeur / de Claude
+.claude/
+
+# Dossier produit par Netlify au moment de la publication
+dist/
+
+# Fichiers système et caches
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+.DS_Store

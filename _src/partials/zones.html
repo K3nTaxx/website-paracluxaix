@@ -1,0 +1,36 @@
+<section class="zones" id="zones" data-theme="dark">
+  <div class="map" aria-hidden="true">
+    <canvas id="topo"></canvas>
+    <div class="map__pin" data-pin="gsj" style="--x:57%;--y:30%"><i></i><span class="map__plabel">Le Grand Saint-Jean</span></div>
+    <div class="map__pin" data-pin="milles" style="--x:57%;--y:62%"><i></i><span class="map__plabel">Les Milles</span></div>
+    <div class="map__city" style="--x:66%;--y:51%">Aix-en-Provence</div>
+    <div class="map__ridge" id="ridge" style="--x:86%;--y:49%">Sainte-Victoire</div>
+    <div class="map__south">Marseille ↓</div>
+  </div>
+
+  <div class="zones__content">
+    <h2 class="zones__title"><span class="d" data-reveal="lines">Deux zones,</span><span class="s" data-reveal="lines">un seul ciel.</span></h2>
+    <a class="zone" data-zone="gsj" href="https://www.google.com/maps?q=43.601216,5.377096" target="_blank" rel="noopener" data-reveal="card">
+      <span class="zone__dot zone__dot--white"></span>
+      <span class="zone__name">Le Grand St Jean</span>
+      <span class="zone__when">Situé au nord d'Aix-en-Provence. Zone active les samedis (horaire selon le planning)</span>
+      <span class="zone__go" aria-hidden="true">↗</span>
+    </a>
+    <a class="zone" data-zone="milles" href="https://www.google.com/maps?q=43.503943,5.371689" target="_blank" rel="noopener" data-reveal="card">
+      <span class="zone__dot"></span>
+      <span class="zone__name">Les Milles</span>
+      <span class="zone__when">L'aérodrome d'Aix en Provence. Zone active les jeudis, vendredis, dimanches et jours fériés</span>
+      <span class="zone__go" aria-hidden="true">↗</span>
+    </a>
+    <div class="week" data-reveal="card">
+      <div class="week__day is-off"><b>L</b></div>
+      <div class="week__day is-off"><b>M</b></div>
+      <div class="week__day is-off"><b>M</b></div>
+      <div class="week__day is-milles"><b>J</b><span>10h–16h</span></div>
+      <div class="week__day is-milles"><b>V</b><span>10h–16h</span></div>
+      <div class="week__day is-gsj"><b>S</b><span>journée</span></div>
+      <div class="week__day is-milles"><b>D</b><span>journée</span></div>
+    </div>
+    <a class="zones__more" href="planning.html" data-reveal="fade">Voir le planning de l'année <i aria-hidden="true">→</i></a>
+  </div>
+</section>

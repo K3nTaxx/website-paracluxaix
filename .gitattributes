@@ -1,0 +1,12 @@
+# Fins de ligne normalisées dans le dépôt ; le lanceur Windows garde les siennes
+* text=auto
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Fichiers binaires
+*.webp binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.pdf binary
