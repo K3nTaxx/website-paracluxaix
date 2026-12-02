@@ -60,7 +60,7 @@
   gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
   // si une image met trop de temps (machine chargée), GSAP ralentit au lieu de sauter à la fin :
   // les éléments n'apparaissent jamais « tous d'un coup »
-  gsap.ticker.lagSmoothing(500, 33);
+  gsap.ticker.lagSmoothing(1000, 80);
   lenis.stop();
   // sur une machine modeste, défilement natif : il reste fluide même quand le processeur est occupé
   onTier(function (t) { if (t <= 1) { lenis.options.smoothWheel = false; lenis.options.lerp = 1; } });
@@ -392,7 +392,7 @@
     });
     hud.jump = jump.scrollTrigger;
     jump
-      .to('.hero', { y: -120, opacity: 0, duration: 1.4, ease: 'power2.in' }, 0)
+      .fromTo('.hero', { y: 0, opacity: 1 }, { y: -120, opacity: 0, duration: 1.4, ease: 'power2.in' }, 0)
       .to('.saut__exit img', { scale: 1.65, duration: 4.6, ease: 'power1.in' }, 0)
       .to(cloud, { density: 1, duration: 3.3, ease: 'power2.in' }, 0.3)
       .to(cloud, { edge: 0, duration: 2.6, ease: 'power1.inOut' }, 0.3)

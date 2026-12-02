@@ -71,12 +71,12 @@ sup { font-size: .55em; }
 
 /* ---------- Arrivée sur une page ----------
    Les photos montrent tout de suite leur aperçu flou (intégré à la page), puis la vraie image.
-   Les textes animés restent prêts, invisibles, jusqu'au démarrage du script : ils ne s'affichent
+   Les textes animés restent prêts, masqués (visibility, jamais l'opacité que lisent les animations), jusqu'au démarrage du script : ils ne s'affichent
    jamais pour disparaître aussitôt. Sécurité : si le script ne démarre pas, ils apparaissent après 4 s. */
 img[style*="background-image"] { background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; }
-html.js:not(.is-ready) :is(.bar > *, .hero, .thero__content, .acro__block, .shero__jumper, .shero__strap, .shero__p, .pro__content, main [data-reveal]) { opacity: 0; animation: pca-show 0s 4s forwards; }
+html.js:not(.is-ready) :is(.bar > *, .hero, .thero__content, .acro__block, .shero__jumper, .shero__strap, .shero__p, .pro__content, main [data-reveal]) { visibility: hidden; animation: pca-show 0s 4s forwards; }
 html.js:not(.is-ready) .thero__mwrap { background: var(--cloud); }
-@keyframes pca-show { to { opacity: 1; } }
+@keyframes pca-show { to { visibility: visible; } }
 
 /* ---------- Titres ---------- */
 .d, .s { display: block; }
