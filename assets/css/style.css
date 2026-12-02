@@ -69,6 +69,15 @@ sup { font-size: .55em; }
 /* Masques d'animation : jamais de lettre rognée (accents, rondeurs) */
 [class$="-mask"] { padding: .22em .04em .08em; margin: -.22em -.04em -.08em; }
 
+/* ---------- Arrivée sur une page ----------
+   Les photos montrent tout de suite leur aperçu flou (intégré à la page), puis la vraie image.
+   Les textes animés restent prêts, invisibles, jusqu'au démarrage du script : ils ne s'affichent
+   jamais pour disparaître aussitôt. Sécurité : si le script ne démarre pas, ils apparaissent après 4 s. */
+img[style*="background-image"] { background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; }
+html.js:not(.is-ready) :is(.bar > *, .hero, .thero__content, .acro__block, .shero__jumper, .shero__strap, .shero__p, .pro__content, main [data-reveal]) { opacity: 0; animation: pca-show 0s 4s forwards; }
+html.js:not(.is-ready) .thero__mwrap { background: var(--cloud); }
+@keyframes pca-show { to { opacity: 1; } }
+
 /* ---------- Titres ---------- */
 .d, .s { display: block; }
 .h1 .d, .h2 .d { font-family: var(--f-d); font-weight: 900; text-transform: uppercase; line-height: .88; letter-spacing: -.004em; }
@@ -145,7 +154,7 @@ html[data-ui="light"] .bar::before, .bar.is-menu::before { opacity: 0; }
 .menu__panel { position: absolute; inset: 0; overflow: hidden; color: var(--ink); clip-path: inset(0 0 100% 0); will-change: clip-path; }
 .menu__sky { position: absolute; inset: 0; background: linear-gradient(180deg, #2f8ad8 0%, #54a8e8 32%, #9fd0f5 68%, #e6f3fc 100%); }
 .menu__photos { position: absolute; inset: 0; }
-.menu__photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; will-change: opacity, transform; }
+.menu__photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .menu__tint { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 33, 62, .78) 0%, rgba(8, 33, 62, .35) 55%, rgba(8, 33, 62, .1) 100%), linear-gradient(0deg, rgba(8, 33, 62, .6), rgba(8, 33, 62, 0) 40%); opacity: 0; transition: opacity .7s var(--ease); }
 .menu.has-photo .menu__tint { opacity: 1; }
 .menu__clouds { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -208,16 +217,6 @@ html[data-ui="light"] .bar::before, .bar.is-menu::before { opacity: 0; }
 .free__p::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(255, 255, 255, .5); transform: scaleX(var(--l, 0)); transform-origin: left; }
 .free__p span { display: block; opacity: 0; }
 
-/* ---------- Ouverture (scène 3D) ---------- */
-.ouv { position: relative; height: 100vh; min-height: 640px; overflow: hidden; color: var(--deep); background: linear-gradient(180deg, #6fb2e8 0%, #a7d1f2 42%, #dcebf8 78%, #f6f9fc 100%); }
-.ouv__clouds { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; opacity: .9; }
-.ouv__scene { position: absolute; inset: 0; z-index: 1; }
-.ouv__scene canvas { display: block; width: 100% !important; height: 100% !important; }
-.ouv__canopy { position: absolute; left: 60%; top: 50%; z-index: 1; height: 70vh; width: auto; aspect-ratio: 800 / 620; overflow: visible; display: none; }
-.ouv.is-fallback .ouv__canopy { display: block; }
-.ouv__t1 { position: absolute; left: var(--pad); top: 17vh; z-index: 2; max-width: 6.6em; font-family: var(--f-d); font-weight: 900; text-transform: uppercase; font-size: clamp(56px, min(6.4vw, 11.6vh), 128px); line-height: .88; color: var(--deep); pointer-events: none; }
-.ouv__t2 { position: absolute; right: var(--pad-r); bottom: 12vh; z-index: 2; font-family: var(--f-s); font-style: italic; font-size: clamp(46px, min(5.6vw, 10.4vh), 112px); line-height: 1; letter-spacing: -.025em; color: var(--cyan); text-align: right; pointer-events: none; }
-.ouv__p { position: absolute; left: var(--pad); bottom: 12vh; z-index: 2; max-width: 360px; font-size: 16.5px; line-height: 1.55; color: var(--deep); pointer-events: none; }
 .cp { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .cp--top { stroke-width: 2.2; }
 .cp--bot, .cp--end { stroke-width: 1.6; }
@@ -226,9 +225,6 @@ html[data-ui="light"] .bar::before, .bar.is-menu::before { opacity: 0; }
 .cp--body { stroke-width: 2.2; }
 .cp--fill { stroke: none; fill: url(#cpGrad); opacity: 0; stroke-dasharray: none; }
 .shero .cp--line { stroke: rgba(11, 39, 70, .45); }
-.ouv .cp--line { stroke: rgba(11, 39, 70, .4); }
-.ouv .cp--body { stroke: var(--deep); }
-.ouv .cp--top, .ouv .cp--bot, .ouv .cp--end { stroke: var(--deep); }
 .shero .cp--top, .shero .cp--bot, .shero .cp--end { stroke: var(--deep); }
 
 /* ---------- Le club ---------- */
@@ -300,11 +296,7 @@ html[data-ui="light"] .bar::before, .bar.is-menu::before { opacity: 0; }
 .thero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; will-change: transform; }
 .thero__clouds { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .thero__shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8, 30, 56, .7) 0%, rgba(8, 30, 56, 0) 55%); opacity: 0; }
-.thero__mwrap { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.thero__mask { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
-.thero__veil { fill: var(--cloud); }
-.thero__word { font-family: var(--f-d); font-weight: 900; }
-.thero__kick { font-family: var(--f-s); font-style: italic; font-weight: 400; fill: var(--ink); }
+.thero__mwrap { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; pointer-events: none; }
 .thero__content { position: absolute; left: var(--pad); right: var(--pad-r); bottom: 7vh; z-index: 3; display: flex; justify-content: space-between; align-items: flex-end; gap: 4vw; color: #fff; pointer-events: none; }
 .thero__title { font-weight: inherit; }
 .thero__title .d { font-family: var(--f-d); font-weight: 900; text-transform: uppercase; font-size: clamp(70px, min(8.8vw, 16vh), 170px); line-height: .88; }
@@ -833,12 +825,6 @@ main > :last-child { border-radius: 0 0 48px 48px; box-shadow: 0 50px 90px rgba(
   .free__p { position: relative; right: auto; bottom: auto; width: auto; align-self: end; margin: 0 20px 7svh; font-size: 15.5px; }
   .free__p::before { transform: scaleX(1); }
 
-  .ouv { height: 100svh; min-height: 600px; }
-  .ouv__clouds, .ouv__scene { display: none; }
-  .ouv__canopy { left: 50%; top: 52%; height: auto; width: 88vw; }
-  .ouv__t1 { top: 96px; font-size: clamp(42px, 12.6vw, 60px); }
-  .ouv__t2 { bottom: 23svh; font-size: clamp(34px, 10vw, 48px); }
-  .ouv__p { left: 20px; right: 20px; bottom: 6svh; max-width: none; font-size: 15px; }
 
   .club { padding: 72px 0 64px; }
   .manifesto { font-size: clamp(28px, 8.2vw, 38px); line-height: 1.12; text-indent: 0; }

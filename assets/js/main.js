@@ -1,6 +1,6 @@
 /* =====================================================================
    PARACHUTE CLUB D'AIX — interactions communes à toutes les pages
-   GSAP 3.13 (ScrollTrigger + SplitText) · Lenis · WebGL (gl.js) · Three.js (accueil)
+   GSAP 3.13 (ScrollTrigger + SplitText) · Lenis · WebGL (gl.js)
    ===================================================================== */
 (function () {
   'use strict';
@@ -24,7 +24,7 @@
   /* ------------------------------------------------------------------
      Qualité adaptative : le site se règle seul sur la puissance de l'ordinateur
      2 = complet · 1 = allégé (nuages en basse définition, 30 i/s) · 0 = minimal
-     (nuages 15 i/s, défilement natif, voile en SVG au lieu de la 3D)
+     (pas de nuages WebGL, défilement natif)
      ------------------------------------------------------------------ */
   var perf = { tier: 2, subs: [] };
   (function () {
@@ -58,9 +58,12 @@
   var lenis = new Lenis({ lerp: reduce ? 1 : 0.085, smoothWheel: !reduce, wheelMultiplier: 0.95 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
-  gsap.ticker.lagSmoothing(0);
+  // si une image met trop de temps (machine chargée), GSAP ralentit au lieu de sauter à la fin :
+  // les éléments n'apparaissent jamais « tous d'un coup »
+  gsap.ticker.lagSmoothing(500, 33);
   lenis.stop();
-  onTier(function (t) { if (t === 0) { lenis.options.smoothWheel = false; lenis.options.lerp = 1; } });
+  // sur une machine modeste, défilement natif : il reste fluide même quand le processeur est occupé
+  onTier(function (t) { if (t <= 1) { lenis.options.smoothWheel = false; lenis.options.lerp = 1; } });
   // si l'ordinateur peine durablement (moins de ~38 images/s pendant ~4 s), on allège
   (function () {
     var acc = 0, n = 0, slow = 0, armed = false;
@@ -79,25 +82,42 @@
   /* ------------------------------------------------------------------
      Couche de nuages WebGL réutilisable
      ------------------------------------------------------------------ */
-  function cloudLayer(canvas, init) {
+  var glQueue = [];
+  function cloudLayer(canvas, init, eager) {
     var st = { density: 0.4, edge: 0, prog: 0, warm: 0, flat: 0, drift: 0, mx: 0, my: 0, active: false };
     for (var k in init) st[k] = init[k];
-    var gl = canvas && !mobile ? new PCA_GL.Quad(canvas, PCA_GL.CLOUDS, { scale: 0.5, maxDpr: 1 }) : { ok: false };
-    var cleared = true, every = 1, frame = 0;
-    if (gl.ok) {
-      window.addEventListener('resize', function () { gl.resize(); });
-      onTier(function (t) { gl.scale = [0.25, 0.36, 0.5][t]; every = [4, 2, 1][t]; gl.resize(); });
-      gsap.ticker.add(function (t) {
-        if (!st.active) return;
-        if (++frame % every) return;
-        if (st.density < 0.003) { if (!cleared) { gl.clear(); cleared = true; } return; }
-        cleared = false;
-        gl.f1('uTime', t).f1('uProg', st.prog + t * st.drift).f1('uDensity', st.density).f1('uEdge', st.edge)
-          .f1('uWarm', st.warm).f1('uFlat', st.flat).f2('uMouse', st.mx, st.my);
-        gl.draw();
-      });
-    } else if (canvas) canvas.style.display = 'none';
-    return { st: st, ok: gl.ok, gl: gl };
+    var api = { st: st, ok: false, gl: null }, every = 1, frame = 0, cleared = true;
+    var dead = !canvas || mobile || perf.tier === 0 || !window.PCA_GL;
+    function kill() { dead = true; if (canvas) canvas.style.display = 'none'; }
+    function create() {
+      if (api.gl || dead) return;
+      var gl = new PCA_GL.Quad(canvas, PCA_GL.CLOUDS, { scale: 0.5, maxDpr: 1 });
+      if (!gl.ok) return kill();
+      api.gl = gl; api.ok = true;
+      window.addEventListener('resize', function () { if (!dead) gl.resize(); });
+      onTier(function (t) { if (t === 0) return kill(); gl.scale = [0.25, 0.36, 0.5][t]; every = [4, 2, 1][t]; gl.resize(); });
+    }
+    if (dead) kill();
+    else if (eager) create();
+    else glQueue.push(create);
+    gsap.ticker.add(function (t) {
+      if (dead || !st.active) return;
+      if (!api.gl) create();
+      if (!api.gl || ++frame % every) return;
+      var gl = api.gl;
+      if (st.density < 0.003) { if (!cleared) { gl.clear(); cleared = true; } return; }
+      cleared = false;
+      gl.f1('uTime', t).f1('uProg', st.prog + t * st.drift).f1('uDensity', st.density).f1('uEdge', st.edge)
+        .f1('uWarm', st.warm).f1('uFlat', st.flat).f2('uMouse', st.mx, st.my);
+      gl.draw();
+    });
+    return api;
+  }
+  // compile les effets WebGL restants un par un, sans gêner l'arrivée sur la page
+  function drainGL() {
+    var f = glQueue.shift(); if (!f) return;
+    f();
+    if (window.requestIdleCallback) window.requestIdleCallback(drainGL, { timeout: 1500 }); else setTimeout(drainGL, 200);
   }
   function watch(el, layer) {
     ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: function (s) { layer.st.active = s.isActive; } });
@@ -220,7 +240,7 @@
     function open() {
       if (menu.open) return;
       menu.open = true; loadPhotos();
-      if (!layer) layer = cloudLayer($('.menu__clouds', el), { density: 0.9, drift: 0.012 });
+      if (!layer) layer = cloudLayer($('.menu__clouds', el), { density: 0.9, drift: 0.012 }, true);
       else if (layer.ok) layer.gl.resize();
       layer.st.active = true; layer.st.density = 0.9; layer.st.edge = 0;
       if (busy) busy.kill();
@@ -353,7 +373,7 @@
   }
   function buildJump() {
     if (mobile) return buildJumpMobile();
-    var layer = cloudLayer($('#clouds'), { density: 0.42, edge: 1, active: true });
+    var layer = cloudLayer($('#clouds'), { density: 0.42, edge: 1, active: true }, true);
     var cloud = layer.st, fog = null, pointer = { tx: 0, ty: 0 };
     if (!layer.ok) { fog = document.createElement('div'); fog.className = 'saut__fog'; $('#clouds').parentNode.insertBefore(fog, $('#clouds')); }
 
@@ -412,46 +432,7 @@
     });
   }
 
-  function buildOuverture() {
-    var sec = $('.ouv'); if (!sec) return;
-    var host = $('.ouv__scene', sec), late = $$('[data-ouv-late]', sec), scene = null, visible = false, wantPlay = false, failed = false;
-    var layer = cloudLayer($('.ouv__clouds', sec), { density: 0.34, edge: 0.05, drift: 0.008 });
-    watch(sec, layer);
-    gsap.set(late, { opacity: 0, y: 30 });
-    function showLate() { gsap.to(late, { opacity: 1, y: 0, duration: 1.3, ease: 'expo.out', stagger: 0.18, overwrite: true }); }
-    function hideLate() { gsap.set(late, { opacity: 0, y: 30 }); }
-    var fallbackTl = null;
-    function fallback() {
-      if (failed) return; failed = true;
-      sec.classList.add('is-fallback'); host.style.display = 'none';
-      var svg = $('.ouv__canopy', sec), parts = buildCanopyInto(svg, {});
-      gsap.set(svg, { xPercent: -50, yPercent: -50 });
-      fallbackTl = gsap.timeline({ paused: true, onComplete: showLate })
-        .fromTo(svg, { y: -60, scale: 0.82, rotation: -5 }, { y: 0, scale: 1, rotation: 0, duration: 2.6, ease: 'power3.out' }, 0)
-        .to(parts.strokes, { strokeDashoffset: 0, duration: 1, stagger: 0.03, ease: 'power2.inOut' }, 0)
-        .to(parts.fill, { opacity: 1, duration: 0.9 }, 1.2);
-      if (wantPlay) fallbackTl.play();
-    }
-    function load() {
-      if (window.PCA_Canopy3D && window.THREE) return init();
-      var s = document.createElement('script'); s.src = 'assets/vendor/three.min.js';
-      s.onload = function () { var s2 = document.createElement('script'); s2.src = 'assets/js/canopy3d.js?v=' + (window.PCA_V || '1'); s2.onload = init; s2.onerror = fallback; document.body.appendChild(s2); };
-      s.onerror = fallback; document.body.appendChild(s);
-    }
-    function init() {
-      try { scene = new window.PCA_Canopy3D(host, { onOpen: showLate }); scene.setActive(visible); if (wantPlay) scene.play(); }
-      catch (e) { fallback(); }
-    }
-    if (perf.tier === 0 || mobile) fallback();
-    else (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(load);
-    gsap.ticker.add(function () { if (scene && visible) scene.tick(performance.now() / 1000); });
-    ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: function (s) { visible = s.isActive; if (scene) scene.setActive(visible); } });
-    // une seule fois : une fois ouverte, la voile reste ouverte (pas de replay au scroll)
-    ScrollTrigger.create({
-      trigger: sec, start: 'top 55%', once: true,
-      onEnter: function () { wantPlay = true; if (scene) scene.play(); else if (fallbackTl) fallbackTl.play(); }
-    });
-  }
+
 
 
   function buildManifesto() {
@@ -514,26 +495,43 @@
       });
       return;
     }
-    var svg = $('.thero__mask', sec), wrap = $('.thero__mwrap', sec), words = $$('.thero__word', sec), measure = $('.thero__measure', sec);
-    var rects = $$('rect', svg), photo = $('.thero__photo img', sec), kick = $('.thero__kick', sec), shade = $('.thero__shade', sec), p = $('.thero__p', sec);
-    var layer = cloudLayer($('.thero__clouds', sec), { density: 0.42, edge: 0.15, drift: 0.01, active: true });
+    var cv = $('.thero__mwrap', sec), ctx = cv.getContext('2d'), photo = $('.thero__photo img', sec);
+    var shade = $('.thero__shade', sec), p = $('.thero__p', sec);
+    var layer = cloudLayer($('.thero__clouds', sec), { density: 0.42, edge: 0.15, drift: 0.01, active: true }, true);
     watch(sec, layer);
     var lines = SplitText.create($$('.thero__title .d, .thero__title .s', sec), { type: 'lines', mask: 'lines', linesClass: 'ln' }).lines;
     gsap.set(lines, { yPercent: 115 }); gsap.set(p, { opacity: 0, y: 20 });
+    // voile nuage percé du mot TANDEM : redessiné à chaque image, rien n'est jamais caché d'un coup
+    var VEIL = '#eef4f9', INK = '#061325', g = {}, m = { zoom: 0, open: 0, kick: 0 };
     function layout() {
-      var W = window.innerWidth, H = window.innerHeight;
-      svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      rects.forEach(function (r) { r.setAttribute('width', W); r.setAttribute('height', H); });
-      words.forEach(function (w) { w.setAttribute('font-size', 100); w.setAttribute('x', W / 2); w.setAttribute('y', H / 2); });
-      var bw = measure.getBBox().width || 300, fs = 100 * W * 0.86 / bw, base = H * 0.57 + fs * 0.34;
-      words.forEach(function (w) { w.setAttribute('font-size', fs.toFixed(1)); w.setAttribute('y', base.toFixed(1)); });
-      // « Sautez en » : dans le même calque que TANDEM, au-dessus du mot, aligné à gauche
-      var bb = measure.getBBox(), cap = base - fs * 0.72, kfs = Math.max(40, Math.min(92, W * 0.046, H * 0.086));
-      kick.setAttribute('font-size', kfs.toFixed(1));
-      kick.setAttribute('x', (bb.x + fs * 0.02).toFixed(1));
-      kick.setAttribute('y', (cap - kfs * 0.8).toFixed(1));
-      var ext = measure.getExtentOfChar(3);
-      gsap.set(svg, { transformOrigin: (ext.x + ext.width * 0.2).toFixed(1) + 'px ' + (base - fs * 0.34).toFixed(1) + 'px' });
+      var W = window.innerWidth, H = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, perf.tier > 1 ? 1.5 : 1);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.font = '900 100px "Big Shoulders Display"';
+      var tw = ctx.measureText('TANDEM').width || 300, fs = 100 * W * 0.86 / tw, k = fs / 100, left = W / 2 - tw * k / 2;
+      var base = H * 0.57 + fs * 0.34, kfs = Math.max(40, Math.min(92, W * 0.046, H * 0.086));
+      g = { W: W, H: H, dpr: dpr, fs: fs, base: base, kfs: kfs, kx: left + fs * 0.02, ky: base - fs * 0.72 - kfs * 0.8,
+            ox: left + ctx.measureText('TAN').width * k + ctx.measureText('D').width * k * 0.2, oy: base - fs * 0.34 };
+      draw();
+    }
+    function draw() {
+      var d = g.dpr, W = g.W, H = g.H;
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, W, H);
+      if (m.zoom >= 0.999) return;
+      ctx.fillStyle = VEIL; ctx.fillRect(0, 0, W, H);
+      var s = (1 + 59 * m.zoom) * (1 + 0.05 * (1 - m.open));
+      ctx.setTransform(d * s, 0, 0, d * s, d * g.ox * (1 - s), d * g.oy * (1 - s));
+      ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = m.open;
+      ctx.font = '900 ' + g.fs.toFixed(1) + 'px "Big Shoulders Display"'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('TANDEM', W / 2, g.base);
+      ctx.globalCompositeOperation = 'source-over';
+      if (m.kick > 0.01) {
+        ctx.globalAlpha = m.kick; ctx.fillStyle = INK; ctx.textAlign = 'left';
+        ctx.font = 'italic 400 ' + g.kfs.toFixed(1) + 'px "Instrument Serif"';
+        ctx.fillText('Sautez en', g.kx, g.ky + (1 - m.kick) * 30);
+      }
+      ctx.globalAlpha = 1;
     }
     layout();
     window.addEventListener('resize', function () { layout(); ScrollTrigger.refresh(); });
@@ -541,8 +539,7 @@
       scrollTrigger: { trigger: sec, start: 'top top', end: '+=180%', pin: true, scrub: 1, anticipatePin: 1,
         onUpdate: function (s) { setLocal(s.progress < 0.4 ? 'light' : null); }, onLeave: function () { setLocal(null); } }
     });
-    tl.to(svg, { scale: 60, duration: 0.6, ease: 'power3.in' }, 0)
-      .set(svg, { autoAlpha: 0 }, 0.6)
+    tl.to(m, { zoom: 1, duration: 0.6, ease: 'power3.in', onUpdate: draw }, 0)
       .fromTo(photo, { scale: 1.35 }, { scale: 1, duration: 0.75, ease: 'power2.out' }, 0)
       .to(layer.st, { density: 0.32, edge: 1, duration: 0.5 }, 0.25)
       .to(shade, { opacity: 1, duration: 0.2 }, 0.55)
@@ -550,18 +547,17 @@
       .to(p, { opacity: 1, y: 0, duration: 0.15 }, 0.74)
       .to({}, { duration: 0.14 }, 0.86);
     setLocal('light');
-    gsap.set(wrap, { opacity: 0 }); gsap.set(kick, { opacity: 0 });
     intros.push(function () {
       return gsap.timeline()
-        .fromTo(wrap, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 1.6, ease: 'expo.out' }, 0)
-        .fromTo(kick, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out' }, 0.35);
+        .to(m, { open: 1, duration: 1.4, ease: 'expo.out', onUpdate: draw }, 0)
+        .to(m, { kick: 1, duration: 1.1, ease: 'expo.out', onUpdate: draw }, 0.35);
     });
   }
 
   // PAC : l'acronyme se déplie
   function buildAcro() {
     var sec = $('.acro'); if (!sec) return;
-    var layer = cloudLayer($('.acro__clouds', sec), { density: 0.3, edge: 0.4, drift: 0.01, active: true });
+    var layer = cloudLayer($('.acro__clouds', sec), { density: 0.3, edge: 0.4, drift: 0.01, active: true }, true);
     watch(sec, layer);
     var inits = $$('.acro__i', sec), rests = $$('.acro__rest', sec), pre = $('.acro__pre', sec), line = $('.acro__line', sec);
     var kick = $('.acro__kicker', sec), dim = $('.acro__dim', sec), img = $('.acro__media img', sec);
@@ -610,7 +606,7 @@
     var stage = $('.shero__stage', sec), jumper = $('.shero__jumper', sec), svgLine = $('.shero__strap', sec), line = $('line', svgLine);
     var canopy = $('.shero__canopy', sec), chute = $('.shero__chute', sec), p = $('.shero__p', sec);
     var title = $('.shero__title', sec), rings = $$('.shero__burst i', sec), snap = $$('.shero__snap line', sec);
-    var layer = cloudLayer($('.shero__clouds', sec), { density: 0.38, edge: 0.1, drift: 0.006, active: true });
+    var layer = cloudLayer($('.shero__clouds', sec), { density: 0.38, edge: 0.1, drift: 0.006, active: true }, true);
     watch(sec, layer);
     var parts = buildCanopyInto(canopy, { body: false });
     gsap.set(jumper, { xPercent: -50, y: '-34vh' });
@@ -708,11 +704,19 @@
   function buildZones() {
     var canvas = $('#topo'); if (!canvas || mobile) return;
     var map = $('.map'), zones = $('#zones');
-    var topo = new PCA_GL.Quad(canvas, PCA_GL.TOPO, { derivatives: true, maxDpr: 1.5, alpha: false });
-    if (!topo.ok) canvas.style.background = 'radial-gradient(60% 60% at 70% 50%, #17406f, #0b2746)';
+    var topo = null, flat = 'radial-gradient(60% 60% at 70% 50%, #17406f, #0b2746)';
+    function make() {
+      if (topo) return;
+      if (perf.tier === 0) { topo = { ok: false }; canvas.style.background = flat; return; }
+      topo = new PCA_GL.Quad(canvas, PCA_GL.TOPO, { derivatives: true, maxDpr: perf.tier > 1 ? 1.5 : 1, alpha: false });
+      if (!topo.ok) canvas.style.background = flat;
+      measure();
+    }
+    glQueue.push(make);
+    onTier(function (t) { if (t === 0 && topo && topo.ok) { topo.ok = false; canvas.style.background = flat; } });
     var active = false, pinned = false, lens = { x: 0, y: 0, tx: 0, ty: 0, a: 0, ta: 0 };
     function measure() {
-      if (!topo.ok) return;
+      if (!topo || !topo.ok) return;
       topo.resize();
       var r = canvas.getBoundingClientRect(), rr = $('#ridge').getBoundingClientRect();
       topo.f2('uRidge', (rr.left + rr.width / 2 - r.left) * topo.dpr, (r.height - (rr.top + rr.height / 2 - r.top)) * topo.dpr);
@@ -729,7 +733,9 @@
     });
     gsap.fromTo(map, { y: '-4vh' }, { y: '4vh', ease: 'none', scrollTrigger: { trigger: zones, start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.ticker.add(function (time) {
-      if (!active || !topo.ok) return;
+      if (!active) return;
+      if (!topo) make();
+      if (!topo.ok) return;
       lens.x += (lens.tx - lens.x) * 0.08; lens.y += (lens.ty - lens.y) * 0.08; lens.a += (lens.ta - lens.a) * 0.05;
       topo.f1('uTime', time).f1('uLens', lens.a).f2('uMouse', lens.x * topo.dpr, (canvas.clientHeight - lens.y) * topo.dpr);
       topo.draw();
@@ -979,8 +985,10 @@
      DÉMARRAGE
      ================================================================== */
   if (isEntering) veil.classList.add('is-on');
-  function decode(img) { return img && img.decode ? img.decode().catch(function () {}) : Promise.resolve(); }
-  var heroImg = $('.saut__exit img') || $('.thero__photo img');
+  // retour / avance du navigateur : on revient à l'endroit exact où l'on était
+  var navEntry = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null, restoreY = 0;
+  try { if (navEntry && navEntry.type === 'back_forward') restoreY = +sessionStorage.getItem('pca-y:' + location.pathname) || 0; } catch (e) {}
+  window.addEventListener('pagehide', function () { try { sessionStorage.setItem('pca-y:' + location.pathname, String(Math.round(window.scrollY))); } catch (e) {} });
   var fontsReady = document.fonts && document.fonts.load ? Promise.all([
     document.fonts.load('900 100px "Big Shoulders Display"', 'LE GRAND SAUT'),
     document.fonts.load('800 100px "Big Shoulders Display"', 'A'),
@@ -990,10 +998,8 @@
     document.fonts.load('600 13px "Geist"', 'A'),
     document.fonts.load('500 14px "Geist Mono"', '4')
   ]).then(function () { return document.fonts.ready; }).catch(function () {}) : Promise.resolve();
-  var ready = Promise.race([
-    Promise.all([fontsReady, decode(heroImg)]),
-    new Promise(function (r) { setTimeout(r, isEntering ? 500 : 900); })
-  ]);
+  // on n'attend plus l'image de l'en-tête : son aperçu flou est déjà affiché
+  var ready = Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, isEntering ? 450 : 700); })]);
 
   ready.then(function () {
     buildBar();
@@ -1003,7 +1009,6 @@
     buildStrap();
     buildAcro();
     buildBoard();
-    buildOuverture();
     buildSteps();
     buildThemes();
     buildManifesto();
@@ -1024,7 +1029,16 @@
     buildAnchors();
     buildReveals();
     ScrollTrigger.refresh();
+    if (restoreY) {
+      if (lenis.resize) lenis.resize();   // hauteur à jour (sections épinglées comprises) avant de revenir
+      window.scrollTo(0, restoreY);
+      lenis.scrollTo(restoreY, { immediate: true, force: true });
+      ScrollTrigger.update();
+    }
     gsap.set('.bar > *', { y: -24, opacity: 0 });
+    root.classList.add('is-ready');
+    // deux images d'attente : la première animation ne tombe jamais sur l'image lourde de mise en place
+    return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
   }).then(function () {
     var tl = gsap.timeline(), at = 0;
     if (isEntering) { tl.add(veilOut(), 0); at = 0.1; }
@@ -1032,5 +1046,7 @@
     tl.to('.bar > *', { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.06, clearProps: 'transform,opacity' }, 0.1);
     // on peut défiler tout de suite : les intros ne bloquent jamais la page
     gsap.delayedCall(0.35, function () { lenis.start(); });
+    // les effets WebGL restants se préparent ensuite, quand le navigateur est libre
+    gsap.delayedCall(1.2, drainGL);
   });
 })();

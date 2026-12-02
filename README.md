@@ -5,7 +5,7 @@ Site statique multi-pages, prêt à être mis en ligne. Aucune base de données.
 ## Pages et idée de chaque en-tête
 | Fichier | En-tête |
 |---|---|
-| `index.html` | Le saut : sortie d'avion, traversée des nuages (WebGL), 3-2-1, chute libre, puis la voile qui s'ouvre (3D aux couleurs du logo, jouée une seule fois) |
+| `index.html` | Le saut : sortie d'avion, traversée des nuages (WebGL), 3-2-1, 50 secondes de chute libre, puis le club |
 | `tandem.html` | « Sautez en TANDEM » découpé dans la photo : au scroll, on traverse la lettre et on entre dans le ciel |
 | `formation-pac.html` | « Formation PAC » centré, puis l'acronyme se déplie tout seul en « Progression Accompagnée en Chute » |
 | `formation-traditionnelle.html` | Automatique, sans scroll : le titre chute au bout de la sangle, la sangle se rompt et la voile éclate |
@@ -68,8 +68,7 @@ les visiteurs reçoivent toujours la dernière version.
 - `assets/css/style.css` : tout le design (couleurs du logo en variables en haut du fichier)
 - `assets/js/main.js` : Lenis, GSAP / ScrollTrigger / SplitText, menu, transitions, en-têtes animés
 - `assets/js/gl.js` : shaders WebGL faits main (nuages, carte topographique)
-- `assets/js/canopy3d.js` : la voile 3D de l'accueil (Three.js, procédurale, chargée en différé, jouée une seule fois)
-- `assets/vendor/` : GSAP 3.13, Lenis 1.3.4, Three.js r149, hébergés en local
+- `assets/vendor/` : GSAP 3.13, Lenis 1.3.4, hébergés en local
 - `assets/img/logo/` : logo vectoriel reconstruit (`paraclub-aix.svg`, version blanche, favicon)
 
 ## Version mobile (écrans de 820 px et moins : téléphones, tablettes en portrait)
@@ -78,7 +77,7 @@ Volontairement plus simple, pour ne jamais buguer :
   prend un fond plein dès qu'on défile ;
 - aucune section épinglée ni défilement horizontal : l'accueil devient deux écrans (« Le grand saut »
   puis « 50 secondes de chute libre »), le déroulé du tandem une liste, la carte des zones une liste ;
-- pas de WebGL (nuages, carte) ni de 3D : la voile de l'accueil est dessinée en SVG ;
+- pas de WebGL (nuages, carte) ;
 - pas d'effet au survol : les portes de l'accueil affichent directement leur texte, l'équipe est une
   simple liste, chaque évènement porte sa propre photo ;
 - menu : un panneau qui glisse, sans photos ;
@@ -88,18 +87,26 @@ JavaScript, la variable `mobile` dans `main.js` coupe les effets lourds.
 
 ## Fluidité sur tous les ordinateurs
 - Pas d'écran de chargement : la page s'affiche tout de suite ; on peut défiler pendant les animations d'entrée.
+- Aperçus flous : chaque photo affiche instantanément une miniature floue (intégrée à la page), puis
+  la vraie image. Après avoir ajouté ou remplacé une photo : `python _src/lqip.py` puis `python _src/build.py`.
+- Les textes animés restent prêts (invisibles) jusqu'au démarrage du script, puis s'animent : ils ne
+  clignotent jamais. Si une image prend du retard, l'animation ralentit au lieu de sauter.
+- Effets WebGL : ceux des en-têtes démarrent tout de suite, les autres (CTA, carte des zones) sont
+  préparés un par un juste après l'arrivée, quand le navigateur est libre.
+- En-tête Tandem : le mot « TANDEM » est dessiné en canvas à chaque image (plus léger qu'un SVG
+  agrandi 60 fois) : aucun gel ni flash blanc en avançant ou en revenant en arrière.
+- Bouton « retour » du navigateur : on revient exactement à l'endroit où l'on était sur la page.
 - Transitions entre pages : fondu très court ; la page suivante est préchargée au survol du lien.
 - Polices hébergées sur le site (`assets/fonts/`, préchargées) : aucun appel à Google Fonts.
 - Qualité adaptative (`main.js`, « Qualité adaptative ») : le site part en qualité complète, sauf sur
-  les machines très modestes (peu de mémoire ou de cœurs, pas de carte graphique). S'il descend
-  durablement sous ~38 images/s, il s'allège seul : nuages en plus basse définition puis à cadence
-  réduite, défilement natif, voile de l'accueil en SVG au lieu de la 3D. Le réglage vaut pour la visite.
+  les machines modestes (peu de mémoire ou de cœurs, pas de carte graphique). S'il descend
+  durablement sous ~38 images/s, il s'allège seul : défilement natif et nuages en basse définition,
+  puis plus aucun effet WebGL sur les machines les plus lentes. Le réglage vaut pour la visite.
 
 ## Photos
 Les photos du club trop petites ou pixelisées (PAC, Tandem, pro-flyers, évènements, « Seul, partout en
 France », sangle, avion F-GFUM, portraits de l'équipe…) ont été agrandies ×4 avec Real-ESRGAN (IA libre,
-hors ligne), puis réexportées en WebP. Aucune photo extérieure n'a été ajoutée : si le club a une vidéo GoPro d'une
-ouverture de voile, elle peut remplacer la 3D de l'accueil.
+hors ligne), puis réexportées en WebP. Aucune photo extérieure n'a été ajoutée.
 
 ## À faire valider par le club
 - Les tarifs (269 / 299 €, options 95 / 130 €, PAC 1490 €, trad. 790 €, jump ticket 35 €)

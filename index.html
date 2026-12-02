@@ -14,7 +14,7 @@
 <link rel="preload" href="assets/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=202612020959">
+<link rel="stylesheet" href="assets/css/style.css?v=202612021031">
 <script>(function(d){var h=d.documentElement;h.classList.replace('no-js','js');try{history.scrollRestoration='manual';if(sessionStorage.getItem('pca-veil')==='1')h.classList.add('is-entering');var p=sessionStorage.getItem('pca-perf');if(p!==null)h.setAttribute('data-perf',p);}catch(e){}})(document);</script>
 </head>
 <body data-page="accueil">
@@ -44,14 +44,14 @@
   <div class="menu__panel">
     <div class="menu__sky"></div>
     <div class="menu__photos" aria-hidden="true">
-      <img data-src="assets/img/exit.webp" alt="">
-      <img data-src="assets/img/tandem-plane.webp" alt="">
-      <img data-src="assets/img/pac.webp" alt="">
-      <img data-src="assets/img/trad-ouverture.webp" alt="">
-      <img data-src="assets/img/formation-sky.webp" alt="">
-      <img data-src="assets/img/pilote.webp" alt="">
-      <img data-src="assets/img/sunset-flare.webp" alt="">
-      <img data-src="assets/img/sunset-formation.webp" alt="">
+      <img decoding="async" data-src="assets/img/exit.webp" alt="">
+      <img decoding="async" data-src="assets/img/tandem-plane.webp" alt="">
+      <img decoding="async" data-src="assets/img/pac.webp" alt="">
+      <img decoding="async" data-src="assets/img/trad-ouverture.webp" alt="">
+      <img decoding="async" data-src="assets/img/formation-sky.webp" alt="">
+      <img decoding="async" data-src="assets/img/pilote.webp" alt="">
+      <img decoding="async" data-src="assets/img/sunset-flare.webp" alt="">
+      <img decoding="async" data-src="assets/img/sunset-formation.webp" alt="">
     </div>
     <div class="menu__tint"></div>
     <canvas class="menu__clouds"></canvas>
@@ -86,8 +86,8 @@
 <main>
 <section id="saut" class="saut" data-theme="dark">
   <div class="saut__stage">
-    <div class="saut__layer saut__exit"><img src="assets/img/exit.webp" alt="Saut en tandem : sortie de l'avion du club à 4000 mètres" fetchpriority="high"></div>
-    <div class="saut__layer saut__free"><img src="assets/img/sunset-formation.webp" alt="Parachutistes en chute libre au coucher du soleil au-dessus de la Provence"></div>
+    <div class="saut__layer saut__exit"><img decoding="async" style="background-image:url(data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADwBACdASoYABIAPu1or1AppaSiqAqpMB2JaACxHxpY0AX2nNm9+fDBxNQnBAPLXgAA/hDZ1N8aRw+eptH+P26d8JpmAta7ZnNSkFmj9vL64vscu62U64TgkpaM0HzLbltGebdOppXDxfGz+SaW2FwOKDW4KM4BWrVvFy63SRFj8Asy5K5AAUXMAAA=)" src="assets/img/exit.webp" alt="Saut en tandem : sortie de l'avion du club à 4000 mètres" fetchpriority="high"></div>
+    <div class="saut__layer saut__free"><img decoding="async" style="background-image:url(data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAQBACdASoYABAAPu1iqU2ppaQiMAgBMB2JaAC1B8AC/lRObJ/BPwwaUAD3pYFG/NnAqZNaD/ZhLO/62wBYjfvwHcGWzuwcl71DMrDweamKmcCdXWUJvOgATGlWgAAA)" src="assets/img/sunset-formation.webp" alt="Parachutistes en chute libre au coucher du soleil au-dessus de la Provence"></div>
     <div class="saut__shade"></div>
 
     <div class="free" aria-label="50 secondes de chute libre">
@@ -107,16 +107,6 @@
     <div class="count" aria-hidden="true"><span>3</span><span>2</span><span>1</span></div>
   </div>
 </section>
-
-<section class="ouv" data-theme="light">
-  <canvas class="ouv__clouds" aria-hidden="true"></canvas>
-  <div class="ouv__scene" aria-hidden="true"></div>
-  <svg class="ouv__canopy" viewBox="0 0 800 620" aria-hidden="true"></svg>
-  <h2 class="ouv__t1" data-reveal="lines">Puis la voile s'ouvre.</h2>
-  <p class="ouv__t2" data-ouv-late>Et c'est le silence.</p>
-  <p class="ouv__p" data-ouv-late>Une fois là haut, vous aurez tout à loisir de découvrir Aix-en-Provence, Marseille et sa région vu du ciel en vous laissant porter par l'air.</p>
-</section>
-
 <section class="club" data-theme="light">
   <div class="wrap">
     <p class="manifesto" data-manifesto>Le Parachute Club d'Aix-en-Provence est le seul centre-école de parachutisme sur Aix-en-Provence / Marseille. Depuis 1954&nbsp;: passion, partage, progression et plaisir de sauter ensemble.</p>
@@ -142,28 +132,28 @@
   </div>
   <div class="doors__row">
     <a class="door" href="tandem.html">
-      <img src="assets/img/tandem-plane.webp" alt="" loading="lazy" decoding="async">
+      <img style="background-image:url(data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAACwBQCdASoYACAAPt1cpE2opaOiN/qoARAbiWoAnTKEgpgfc7YnW5NOh8+q9/NmORGA5BNqbbQA/p7Fb5dN0XGEaWxcM8wtak18hiksLh9HIum1wxhBajbvH5rcyF1kmyP9s7jiHgbhkEtwQem8OJONy2NfkoNGvJ3/iS1qoi5ywvffCXKEll7boNhzfUHBONyvsnfgIF1elQ8T15OEAA==)" src="assets/img/tandem-plane.webp" alt="" loading="lazy" decoding="async">
       <span class="door__c">
         <span class="door__head"><span class="door__k">Sautez en</span><span class="door__t">tandem</span></span>
         <span class="door__more"><span class="door__p">Découvrez le parachutisme&nbsp;: accroché à un moniteur, vous sautez de l'avion autour de 4000&nbsp;m pour partir en chute libre pendant environ 40 à 50 secondes avant l'ouverture de la voile.</span><span class="door__go">Plus d'information <i>→</i></span></span>
       </span>
     </a>
     <a class="door" href="formation-pac.html">
-      <img src="assets/img/pac.webp" alt="" loading="lazy" decoding="async">
+      <img style="background-image:url(data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAAAwBACdASoYABAAPu1iqU2ppaOiMAgBMB2JbACdMoMYAEmdTIWkIoUCDowA/p1t4jwEBA0mDP3wEhqfCTbhTN67ajxXnZ/xOfrBwYWEnPpcFgsypVyslqyk4jMeSgGYzUbg/w8vckhSzOhkZ7tsAI5x7o+r++E3XToAiP9rhpzkfkOg6qN3EycWG5+p20gA)" src="assets/img/pac.webp" alt="" loading="lazy" decoding="async">
       <span class="door__c">
         <span class="door__head"><span class="door__k">La formation</span><span class="door__t">PAC</span></span>
         <span class="door__more"><span class="door__p">(Progression Accompagnée en Chute)</span><span class="door__go">Découvrir <i>→</i></span></span>
       </span>
     </a>
     <a class="door" href="formation-traditionnelle.html">
-      <img src="assets/img/trad-ouverture.webp" alt="" loading="lazy" decoding="async">
+      <img style="background-image:url(data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAABwBQCdASoYACQAPuFcpk2opSOiNVgMARAcCWMAxgRI5lxMbtMiyNSAL2dI+6jwcITyegXAAOtAJM4jo2NT0pxx5f6bR6XFFIFfOYjJ1LNMNO1Lbz8w8EBYjCxUGsruhi4ujthS72+5uvycGDm1+XwuM/6pdSTPTWwGQaQIOFy2hEN5m5IxkuU0VgR0h+uXZWfWyJ9UtSfN8jrVbUNiZZ9welBEU5k+WhtzYZRo1uvgZ22WVY3ZLAZA3IWkAAAA)" src="assets/img/trad-ouverture.webp" alt="" loading="lazy" decoding="async">
       <span class="door__c">
         <span class="door__head"><span class="door__k">La formation</span><span class="door__t door__t--long">traditionnelle</span></span>
         <span class="door__more"><span class="door__p">(En ouverture automatique)</span><span class="door__go">Découvrir <i>→</i></span></span>
       </span>
     </a>
     <a class="door" href="pro-flyers.html">
-      <img src="assets/img/formation-sky.webp" alt="" loading="lazy" decoding="async">
+      <img style="background-image:url(data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAADQBACdASoYABYAPu1ur1IppiQiqAgBMB2JZQCsM6HBqdlcSihVvq58HSXKi5DsiAD+37o83u8nFxoIzGy0fl2p95bzd9YExccgd04JQXWcitMt34UVk/HDmVJhUfhkz0DEDJvTsbcb05D4gv14gfGSsnPJ/+J8mw5HalxK+PuH7AdY6g1A7IJiyn6+uFyQAAA=)" src="assets/img/formation-sky.webp" alt="" loading="lazy" decoding="async">
       <span class="door__c">
         <span class="door__head"><span class="door__k">Infos</span><span class="door__t">pro-flyers</span></span>
         <span class="door__more"><span class="door__p">Nos horaires et zones d'activité, nos moniteurs et initiateurs, notre parc de matériel à votre disposition.</span><span class="door__go">Découvrir <i>→</i></span></span>
@@ -174,10 +164,10 @@
 
 <section class="founder" data-theme="light">
   <figure class="founder__fig">
-    <div class="founder__media" data-parallax><img src="assets/img/freefly-trio.webp" alt="Trois parachutistes se tenant la main en chute libre" loading="lazy" decoding="async"></div>
+    <div class="founder__media" data-parallax><img style="background-image:url(data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAACwBQCdASoYABIAPu1sqlEppaOiqAqpMB2JQBdkGzYKwD+m/zpHDFmeSUvrHYLgQI32JECJTgAAyOf+JE+3kGYwurS8TA2k+smurd0mTyVsV5tpzXnTcdp1AcYYDJ6pOg+0hXzfu5iNZEIazjGJ2sc1z6QGCC151E9qkdc5Ug/csd/X2R10bXtZOzdmYIoAFQV7lLNDu1E4TnmtC6/Nr9uxWQH/FPVTZH32TO/fNJ8jvmk/zQV8fDIQdLsAunp6JmufKer8EqLNzwAA)" src="assets/img/freefly-trio.webp" alt="Trois parachutistes se tenant la main en chute libre" loading="lazy" decoding="async"></div>
     <blockquote class="founder__q"><p data-reveal="lines">«&nbsp;La chute libre,<br>c'est le pied.&nbsp;»</p></blockquote>
     <figcaption class="founder__who" data-reveal="fade">
-      <img src="assets/img/team/marjo2.webp" alt="Marjolaine de Pury" loading="lazy" decoding="async">
+      <img style="background-image:url(data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAABQBQCdASoYABgAPu1wsFKppiSiqAgBMB2JagCdMoMzHsABi2A++/UP8JCYCs5Wvk1DiyAA4mP0nsVJyyvOplaAm13T8LZKXwCSw8bmlse4vLr8Ref+F0/sPROWRMcJmKGQnBRHQFwSrkgRQC/wAdRKTPwug+esNL53yeNraojgZT08E/meAMY2iB9GYqm7mo/Wcz2Mt4oOatQpJtWFtuGp6R0GXO+j4UEYYLkbROEobRxjwAtRYIhdk0Z6AAAA)" src="assets/img/team/marjo2.webp" alt="Marjolaine de Pury" loading="lazy" decoding="async">
       <span><b>Marjolaine de Pury</b>Fondatrice, Para Club Aix</span>
     </figcaption>
   </figure>
@@ -233,8 +223,8 @@
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/SplitText.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
-<script src="assets/js/gl.js?v=202612020959"></script>
-<script>window.PCA_V = "202612020959";</script>
-<script src="assets/js/main.js?v=202612020959"></script>
+<script src="assets/js/gl.js?v=202612021031"></script>
+<script>window.PCA_V = "202612021031";</script>
+<script src="assets/js/main.js?v=202612021031"></script>
 </body>
 </html>
