@@ -43,3 +43,80 @@
   for = "/assets/js/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# Anciennes adresses du site WordPress → nouvelles pages (redirections permanentes).
+# Indispensable le jour où le nouveau site remplace l'ancien sur paraclubaix.com : le module de
+# réservation renvoie vers /sautez-en-tandem/, et Google connaît les anciennes adresses.
+[[redirects]]
+  from = "/sautez-en-tandem/*"
+  to = "/tandem.html"
+  status = 301
+[[redirects]]
+  from = "/formation-trad/*"
+  to = "/formation-traditionnelle.html"
+  status = 301
+[[redirects]]
+  from = "/formation-pac/*"
+  to = "/formation-pac.html"
+  status = 301
+[[redirects]]
+  from = "/planning/*"
+  to = "/planning.html"
+  status = 301
+[[redirects]]
+  from = "/pro-flyers/*"
+  to = "/pro-flyers.html"
+  status = 301
+[[redirects]]
+  from = "/team/*"
+  to = "/equipe.html"
+  status = 301
+[[redirects]]
+  from = "/affichage-diplomes/*"
+  to = "/diplomes.html"
+  status = 301
+[[redirects]]
+  from = "/events/*"
+  to = "/evenements.html"
+  status = 301
+[[redirects]]
+  from = "/contact-2/*"
+  to = "/contact.html"
+  status = 301
+[[redirects]]
+  from = "/conditions-generales/*"
+  to = "/conditions-generales.html"
+  status = 301
+[[redirects]]
+  from = "/politique-de-confidentialite/*"
+  to = "/confidentialite.html"
+  status = 301
+# même chose sans barre finale
+[[redirects]]
+  from = "/sautez-en-tandem"
+  to = "/tandem.html"
+  status = 301
+[[redirects]]
+  from = "/formation-trad"
+  to = "/formation-traditionnelle.html"
+  status = 301
+[[redirects]]
+  from = "/team"
+  to = "/equipe.html"
+  status = 301
+[[redirects]]
+  from = "/affichage-diplomes"
+  to = "/diplomes.html"
+  status = 301
+[[redirects]]
+  from = "/events"
+  to = "/evenements.html"
+  status = 301
+[[redirects]]
+  from = "/contact-2"
+  to = "/contact.html"
+  status = 301
+[[redirects]]
+  from = "/politique-de-confidentialite"
+  to = "/confidentialite.html"
+  status = 301
